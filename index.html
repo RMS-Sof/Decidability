@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turing-O-Scope 9000</title>
+    <style>
+        :root {
+            --metal-light: #cfcfcf;
+            --metal-dark: #8c8c8c;
+            --screw-dark: #444;
+            --screen-bg: #1a221a;
+            --screen-text: #33ff00;
+            --danger: #ff3333;
+            --indicator-off: #3a1111;
+            --indicator-on: #ff0000;
+        }
+
+        body {
+            background-color: #222;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        /* --- Main Chassis --- */
+        .chassis {
+            background: linear-gradient(135deg, var(--metal-light), var(--metal-dark));
+            width: 900px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 
+                inset 2px 2px 5px rgba(255,255,255,0.7),
+                inset -2px -2px 5px rgba(0,0,0,0.5),
+                10px 10px 30px rgba(0,0,0,0.8);
+            border: 2px solid #666;
+            position: relative;
+        }
+
+        /* Screws */
+        .screw {
+            width: 15px;
+            height: 15px;
+            background: radial-gradient(circle, #bbb, #555);
+            border-radius: 50%;
+            position: absolute;
+            box-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+        }
+        .tl { top: 10px; left: 10px; }
+        .tr { top: 10px; right: 10px; }
+        .bl { bottom: 10px; left: 10px; }
+        .br { bottom: 10px; right: 10px; }
+        .screw::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 100%; height: 2px;
+            background: #333;
+            transform: translate(-50%, -50%) rotate(45deg);
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-top: 0;
+            text-shadow: 1px 1px 0 #eee, -1px -1px 0 #555;
+            color: #333;
+            background: #aaa;
+            border: 2px solid #555;
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 4px;
+            box-shadow: inset 1px 1px 2px rgba(255,255,255,0.5);
+            position: relative;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* --- Panel Layout --- */
+        .panel-container {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .module {
+            flex: 1;
+            background: #a0a0a0;
+            border: 1px solid #777;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 
+                inset 1px 1px 1px rgba(255,255,255,0.4),
+                inset -1px -1px 2px rgba(0,0,0,0.4);
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            border-bottom: 2px groove #888;
+            padding-bottom: 5px;
+        }
+
+        /* --- CRT Screen --- */
+        .crt-screen {
+            background-color: var(--screen-bg);
+            color: var(--screen-text);
+            padding: 15px;
+            height: 150px;
+            border-radius: 10px;
+            border: 4px solid #555;
+            box-shadow: inset 0 0 20px #000;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            position: relative;
+        }
+        
+        .crt-screen::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        /* --- Controls --- */
+        .control-group {
+            background: #888;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #666;
+            margin-bottom: 15px;
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.3);
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        /* Physical Buttons */
+        button {
+            background: linear-gradient(to bottom, #f0f0f0, #ccc);
+            border: 1px solid #999;
+            border-bottom: 4px solid #777;
+            border-radius: 4px;
+            padding: 10px 15px;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            active: translateY(2px);
+            transition: all 0.1s;
+            text-transform: uppercase;
+            width: 100%;
+            margin-top: 5px;
+            box-shadow: 0 4px 0 #666, 0 5px 5px rgba(0,0,0,0.3);
+        }
+
+        button:active {
+            box-shadow: 0 1px 0 #666, 0 1px 2px rgba(0,0,0,0.3);
+            transform: translateY(3px);
+        }
+
+        button.danger-btn {
+            background: linear-gradient(to bottom, #ff6666, #cc0000);
+            color: white;
+            border-color: #990000;
+            border-bottom-color: #660000;
+            box-shadow: 0 4px 0 #660000, 0 5px 5px rgba(0,0,0,0.3);
+        }
+        button.danger-btn:active {
+            box-shadow: 0 1px 0 #660000, 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 10px;
+            background: #333;
+            border: 1px solid #000;
+            border-radius: 2px;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            background: #222;
+            border-radius: 2px;
+            box-shadow: inset 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* Blinking Light */
+        .led-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.8rem;
+        }
+        .led {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background-color: var(--indicator-off);
+            box-shadow: inset 1px 1px 2px rgba(0,0,0,0.5);
+            border: 1px solid #222;
+        }
+        .led.on {
+            background-color: var(--indicator-on);
+            box-shadow: 0 0 10px #ff0000, inset 1px 1px 2px rgba(255,255,255,0.5);
+        }
+
+        /* Smoke Animation for Crash */
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+        .shaking {
+            animation: shake 0.5s;
+            animation-iteration-count: infinite;
+        }
+
+        select {
+            width: 100%;
+            padding: 5px;
+            font-family: inherit;
+            background: #eee;
+            border: 2px inset #ccc;
+            margin-bottom: 10px;
+        }
+
+        /* --- Footer Plate --- */
+        .footer-plate {
+            margin-top: 25px;
+            border-top: 1px solid #777;
+            padding-top: 10px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #444;
+            text-shadow: 1px 1px 0 rgba(255,255,255,0.3);
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="chassis">
+        <div class="screw tl"></div>
+        <div class="screw tr"></div>
+        <div class="screw bl"></div>
+        <div class="screw br"></div>
+
+        <h1>Turing-O-Scope 9000</h1>
+        <div style="text-align: center; font-size: 0.8rem; margin-bottom: 10px; color: #444;">Department of Theoretical Disasters</div>
+
+        <div class="panel-container">
+            
+            <div class="module" id="oracle-module">
+                <h2>The Decider (Oracle)</h2>
+                <div class="crt-screen" id="oracle-screen">
+                    > SYSTEM READY.<br>
+                    > AWAITING PROGRAM INPUT...
+                </div>
+                
+                <div class="control-group">
+                    <label>Select Program to Analyze:</label>
+                    <select id="program-select">
+                        <option value="simple">1. print("Hello World");</option>
+                        <option value="loop">2. while(true) { spin(); }</option>
+                        <option value="paradox">3. if(Oracle says "Halt") { LoopForever } else { Halt }</option>
+                    </select>
+                    <button onclick="runOracle()">Analyze Halting Status</button>
+                </div>
+
+                <div class="led-container">
+                    <span>STATUS:</span>
+                    <div id="oracle-led" class="led"></div>
+                </div>
+                <p style="font-size: 0.7rem; color: #444; margin-top: 5px;">*Warning: Do not feed paradoxes.</p>
+            </div>
+
+            <div class="module">
+                <h2>The Complexity Cruncher</h2>
+                <div class="crt-screen" id="complexity-screen">
+                    > SELECT ALGORITHM.<br>
+                    > INPUT SIZE (N): WAITING...
+                </div>
+
+                <div class="control-group">
+                    <label>Input Size (N): <span id="n-val">10</span> items</label>
+                    <input type="range" id="n-slider" min="5" max="60" value="10" oninput="updateSlider()">
+                </div>
+
+                <div class="control-group">
+                    <button onclick="runP()">Run O(N log N) [Sorting]</button>
+                    <button class="danger-btn" onclick="runNP()">Run O(2^N) [Brute Force TSP]</button>
+                </div>
+
+                <div style="background: #222; padding: 5px; border-radius: 4px; margin-top: 10px;">
+                    <div id="progress-bar" style="width: 0%; height: 10px; background: #33ff00; transition: width 0.2s;"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer-plate">
+            Designed by Prof. Rahul M. Samant | HOD-IT, NBNSTIC.
+        </div>
+    </div>
+
+    <script>
+        // --- UTILS ---
+        function typeWriter(elementId, text, speed = 30) {
+            const el = document.getElementById(elementId);
+            el.innerHTML += "> ";
+            let i = 0;
+            function type() {
+                if (i < text.length) {
+                    el.innerHTML += text.charAt(i);
+                    el.scrollTop = el.scrollHeight;
+                    i++;
+                    setTimeout(type, speed);
+                } else {
+                    el.innerHTML += "<br>";
+                }
+            }
+            type();
+        }
+
+        function clearScreen(id) {
+            document.getElementById(id).innerHTML = "";
+        }
+
+        // --- MODULE 1: DECIDABILITY (Halting Problem) ---
+        function runOracle() {
+            const choice = document.getElementById('program-select').value;
+            const screen = 'oracle-screen';
+            const module = document.getElementById('oracle-module');
+            const led = document.getElementById('oracle-led');
+
+            module.classList.remove('shaking');
+            led.classList.remove('on');
+            clearScreen(screen);
+
+            if (choice === 'simple') {
+                typeWriter(screen, "ANALYZING CODE...");
+                setTimeout(() => {
+                    typeWriter(screen, "logic: Linear execution found.");
+                    setTimeout(() => {
+                        typeWriter(screen, "RESULT: PROGRAM WILL HALT.");
+                        typeWriter(screen, "Oracle feels satisfied.");
+                    }, 1000);
+                }, 800);
+            } else if (choice === 'loop') {
+                typeWriter(screen, "ANALYZING CODE...");
+                setTimeout(() => {
+                    typeWriter(screen, "logic: Infinite loop detected.");
+                    setTimeout(() => {
+                        typeWriter(screen, "RESULT: PROGRAM WILL NOT HALT.");
+                        typeWriter(screen, "Oracle is bored waiting.");
+                    }, 1000);
+                }, 800);
+            } else if (choice === 'paradox') {
+                // THE HALTING PROBLEM DEMO
+                typeWriter(screen, "ANALYZING CODE...");
+                setTimeout(() => {
+                    typeWriter(screen, "logic: Self-referential paradox detected.");
+                    setTimeout(() => {
+                        typeWriter(screen, "Attempting to predict...");
+                        setTimeout(() => {
+                            // CHAOS
+                            module.classList.add('shaking');
+                            led.classList.add('on');
+                            document.getElementById(screen).innerHTML += "> CRITICAL ERROR: LOGIC LOOP!<br>";
+                            document.getElementById(screen).innerHTML += "> IF I SAY HALT, IT LOOPS.<br>";
+                            document.getElementById(screen).innerHTML += "> IF I SAY LOOP, IT HALTS.<br>";
+                            document.getElementById(screen).innerHTML += "> AAAAAHHHHHHHHH!<br>";
+                            document.getElementById(screen).scrollTop = document.getElementById(screen).scrollHeight;
+                        }, 1000);
+                    }, 1000);
+                }, 800);
+            }
+        }
+
+        // --- MODULE 2: COMPLEXITY (P vs NP) ---
+        function updateSlider() {
+            document.getElementById('n-val').innerText = document.getElementById('n-slider').value;
+        }
+
+        function runP() {
+            const n = parseInt(document.getElementById('n-slider').value);
+            const screen = 'complexity-screen';
+            clearScreen(screen);
+            document.getElementById('progress-bar').style.width = '0%';
+            document.getElementById('progress-bar').style.backgroundColor = '#33ff00';
+
+            typeWriter(screen, `TASK: Sort ${n} items.`);
+            typeWriter(screen, "Complexity: Polynomial (Relaxing).");
+            
+            setTimeout(() => {
+                document.getElementById('progress-bar').style.width = '100%';
+                typeWriter(screen, "DONE. That was easy. I barely woke up.");
+            }, 500);
+        }
+
+        function runNP() {
+            const n = parseInt(document.getElementById('n-slider').value);
+            const screen = 'complexity-screen';
+            clearScreen(screen);
+            document.getElementById('progress-bar').style.width = '0%';
+            
+            typeWriter(screen, `TASK: Solve Traveling Salesman for ${n} cities.`);
+            typeWriter(screen, "Complexity: Exponential (O(2^N)). Panic mode.");
+
+            // Calculate fake time
+            let ops = Math.pow(2, n);
+            let timeText = "";
+            let barColor = "#33ff00";
+            let width = "100%";
+
+            if (n <= 10) {
+                timeText = "0.002 seconds. Acceptable.";
+            } else if (n <= 20) {
+                timeText = "1.5 seconds. I'm actually thinking.";
+                barColor = "#ffff00";
+            } else if (n <= 30) {
+                timeText = "12 Days. Hope you brought a snack.";
+                barColor = "#ff9900";
+                width = "30%";
+            } else if (n <= 50) {
+                timeText = "35 Million Years. Civilizations will rise and fall.";
+                barColor = "#ff3333";
+                width = "5%";
+            } else {
+                timeText = "Heat Death of Universe + 5 mins.";
+                barColor = "#ff0000";
+                width = "1%";
+            }
+
+            setTimeout(() => {
+                document.getElementById('progress-bar').style.backgroundColor = barColor;
+                document.getElementById('progress-bar').style.width = width;
+                typeWriter(screen, `ESTIMATED TIME: ${timeText}`);
+                if(n > 30) {
+                    typeWriter(screen, "CPU Status: MELTING.");
+                }
+            }, 800);
+        }
+    </script>
+</body>
+</html>
